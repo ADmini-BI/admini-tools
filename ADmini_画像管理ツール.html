@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADmini 画像管理ツール</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #f5f5f8;
+    --surface: #ffffff;
+    --border: #e0e0ea;
+    --accent: #5b4df0;
+    --accent-light: #7c6ff5;
+    --text: #1a1a2e;
+    --muted: #7070a0;
+    --success: #16a34a;
+    --error: #dc2626;
+    --warn: #d97706;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .header {
+    margin-bottom: 2.5rem;
+  }
+
+  .header h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #1a1a2e 30%, #5b4df0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.25rem;
+  }
+
+  .header p {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .auth-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-section h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-light); transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent-light); }
+
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+  }
+  .btn-success:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .status-pill.ok { background: rgba(34,197,94,0.15); color: var(--success); }
+  .status-pill.ng { background: rgba(239,68,68,0.15); color: var(--error); }
+  .status-pill.wait { background: rgba(91,77,240,0.15); color: var(--accent-light); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .card h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .type-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .type-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .type-btn:hover { border-color: var(--accent); }
+
+  .type-btn.active {
+    border-color: var(--accent);
+    background: rgba(91,77,240,0.1);
+    color: var(--accent-light);
+  }
+
+  .type-btn .tag {
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .type-btn.active .tag {
+    background: rgba(91,77,240,0.3);
+    color: var(--accent-light);
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+  }
+
+  .input-row label {
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 80px;
+  }
+
+  input[type="number"], input[type="text"] {
+    background: #f0f0f8;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 0.4rem 0.75rem;
+    width: 100px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: var(--accent); }
+
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(91,77,240,0.05);
+  }
+
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .drop-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .drop-zone p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .drop-zone strong {
+    display: block;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .preview-list {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .preview-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.5rem 0.75rem;
+    background: #f0f0f8;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .preview-thumb {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .preview-names {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .preview-original {
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+  }
+
+  .preview-new {
+    color: var(--accent-light);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .arrow { color: var(--muted); flex-shrink: 0; }
+
+  .upload-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .upload-section h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 1rem;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .progress-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.5rem 0.75rem;
+    background: #f0f0f8;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .progress-status {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+  }
+
+  .progress-status.pending { background: var(--border); }
+  .progress-status.uploading {
+    background: rgba(91,77,240,0.3);
+    animation: pulse 1s infinite;
+  }
+  .progress-status.done { background: rgba(34,197,94,0.2); color: var(--success); }
+  .progress-status.error { background: rgba(239,68,68,0.2); color: var(--error); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .log-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .log-section h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .log-box {
+    background: #f0f0f8;
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    max-height: 150px;
+    overflow-y: auto;
+    line-height: 1.8;
+  }
+
+  .log-box .log-ok { color: var(--success); }
+  .log-box .log-err { color: var(--error); }
+  .log-box .log-info { color: var(--accent-light); }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>ADmini 画像管理ツール</h1>
+  <p>ChatGPTで生成した画像をリネーム → Googleドライブに自動格納</p>
+</div>
+
+<!-- 認証 -->
+<div class="auth-section">
+  <h2>Google Drive 認証</h2>
+  <div class="btn-row">
+    <button class="btn btn-primary" id="authBtn" onclick="handleAuth()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+      Googleでログイン
+    </button>
+    <span class="status-pill ng" id="authStatus">
+      <span class="dot"></span>未認証
+    </span>
+  </div>
+</div>
+
+<!-- メイン -->
+<div class="main-grid">
+
+  <!-- 設定パネル -->
+  <div class="card">
+    <h2>投稿種別・設定</h2>
+
+    <div class="type-buttons">
+      <button class="type-btn active" id="type-ig" onclick="selectType('instagram')">
+        <span>📸 Instagram投稿</span>
+        <span class="tag">4枚・フォルダ分け</span>
+      </button>
+      <button class="type-btn" id="type-x" onclick="selectType('x')">
+        <span>✕ X投稿</span>
+        <span class="tag">1枚・直置き</span>
+      </button>
+      <button class="type-btn" id="type-seo" onclick="selectType('seo')">
+        <span>📝 SEO・note・Zenn</span>
+        <span class="tag">3枚・フォルダ分け</span>
+      </button>
+    </div>
+
+    <div class="input-row">
+      <label>開始番号</label>
+      <input type="number" id="startNum" value="1" min="1" max="9999" onchange="updatePreview()">
+      <span style="font-size:11px;color:var(--muted)">→ 0001〜</span>
+    </div>
+
+    <div class="input-row" id="countRow">
+      <label>枚数</label>
+      <input type="number" id="imgCount" value="4" min="1" max="20" onchange="updatePreview()">
+      <span style="font-size:11px;color:var(--muted)" id="countHint">枚</span>
+    </div>
+
+    <div style="margin-top:1rem;padding:0.75rem;background:#f0f0f8;border-radius:8px;">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">ファイル名プレビュー</div>
+      <div id="namePreview" style="font-size:11px;color:var(--accent-light);line-height:2;font-family:monospace;"></div>
+    </div>
+  </div>
+
+  <!-- アップロードパネル -->
+  <div class="card">
+    <h2>画像を選択</h2>
+
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" multiple accept="image/*" onchange="handleFiles(this.files)">
+      <div class="drop-icon">🖼️</div>
+      <strong>クリックまたはドラッグ＆ドロップ</strong>
+      <p>複数選択OK・PNG・JPG対応</p>
+    </div>
+
+    <div class="preview-list" id="previewList"></div>
+  </div>
+</div>
+
+<!-- アップロード実行 -->
+<div class="upload-section">
+  <h2>Googleドライブへ保存</h2>
+  <div class="btn-row" style="margin-bottom:1rem;">
+    <button class="btn btn-success" id="uploadBtn" onclick="startUpload()" disabled>
+      ▲ ドライブに保存する
+    </button>
+    <button class="btn btn-ghost" onclick="clearAll()">リセット</button>
+    <span id="uploadSummary" style="font-size:12px;color:var(--muted);"></span>
+  </div>
+  <div class="progress-list" id="progressList"></div>
+</div>
+
+<!-- ログ -->
+<div class="log-section">
+  <h2>ログ</h2>
+  <div class="log-box" id="logBox">起動しました。Googleでログインしてください。<br></div>
+</div>
+
+<script>
+// ============================================================
+// 設定
+// ============================================================
+const ROOT_FOLDER_ID = '1VWZEbf_JQfMyyJGUyaEM0zqXLikpCvgy';
+const CLIENT_ID = '1031897958036-83lideb2tjhjst6agob9cn1rmedubps5.apps.googleusercontent.com'; // ← Google Cloud ConsoleのOAuthクライアントIDを入力
+const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+
+const FOLDER_NAMES = {
+  instagram: '【01】Instagram投稿',
+  x: '【02】X投稿',
+  seo: '【03】SEO・note・Zenn'
+};
+
+const PREFIX = {
+  instagram: 'ADmini_Instagram',
+  x: 'ADmini_X',
+  seo: 'ADmini_SEO_note_Zenn'
+};
+
+// ============================================================
+// 状態
+// ============================================================
+let currentType = 'instagram';
+let selectedFiles = [];
+let accessToken = null;
+
+// ============================================================
+// 認証
+// ============================================================
+function handleAuth() {
+  if (!CLIENT_ID) {
+    log('⚠️ CLIENT_IDを設定してください（コード上部）', 'err');
+    alert('Google Cloud ConsoleでOAuthクライアントIDを作成し、コード上部のCLIENT_IDに入力してください。');
+    return;
+  }
+
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: window.location.href.split('?')[0],
+    response_type: 'token',
+    scope: SCOPES,
+  });
+
+  window.location.href = `https://accounts.google.com/o/oauth2/auth?${params}`;
+}
+
+function checkTokenFromHash() {
+  const hash = window.location.hash.substring(1);
+  const params = new URLSearchParams(hash);
+  const token = params.get('access_token');
+  if (token) {
+    accessToken = token;
+    document.getElementById('authStatus').className = 'status-pill ok';
+    document.getElementById('authStatus').innerHTML = '<span class="dot"></span>認証済み';
+    document.getElementById('authBtn').textContent = '✓ 認証済み';
+    document.getElementById('authBtn').disabled = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    log('✓ Googleドライブに接続しました', 'ok');
+    updateUploadBtn();
+  }
+}
+
+// ============================================================
+// 種別選択
+// ============================================================
+function selectType(type) {
+  currentType = type;
+  ['instagram', 'x', 'seo'].forEach(t => {
+    document.getElementById(`type-${t === 'instagram' ? 'ig' : t}`).classList.toggle('active', t === type);
+  });
+
+  const countRow = document.getElementById('countRow');
+  const countInput = document.getElementById('imgCount');
+  const hint = document.getElementById('countHint');
+
+  if (type === 'x') {
+    countRow.style.display = 'none';
+    countInput.value = 1;
+    countInput.disabled = false;
+  } else if (type === 'seo') {
+    countRow.style.display = 'flex';
+    countInput.value = 3;
+    hint.textContent = '枚（固定）';
+    countInput.disabled = true;
+  } else {
+    countRow.style.display = 'flex';
+    countInput.value = 4;
+    hint.textContent = '枚（固定）';
+    countInput.disabled = true;
+  }
+
+  updatePreview();
+  if (selectedFiles.length) renderPreview();
+}
+
+// ============================================================
+// ファイル名生成
+// ============================================================
+function getFileName(type, num, idx) {
+  const n = String(num).padStart(4, '0');
+  if (type === 'x') return `${PREFIX.x}_${n}.png`;
+  const i = String(idx).padStart(2, '0');
+  return `${PREFIX[type]}_${n}_${i}.png`;
+}
+
+function updatePreview() {
+  const start = parseInt(document.getElementById('startNum').value) || 1;
+  const count = currentType === 'x' ? 1 : parseInt(document.getElementById('imgCount').value) || 1;
+  const preview = document.getElementById('namePreview');
+  let html = '';
+
+  if (currentType === 'x') {
+    html = `${getFileName('x', start, 1)}<br>${getFileName('x', start + 1, 1)}<br>...`;
+  } else {
+    for (let i = 1; i <= Math.min(count, 3); i++) {
+      html += `${getFileName(currentType, start, i)}<br>`;
+    }
+    if (count > 3) html += `... (${count}枚)`;
+  }
+  preview.innerHTML = html;
+}
+
+// ============================================================
+// ファイル選択
+// ============================================================
+function handleFiles(files) {
+  selectedFiles = selectedFiles.concat(Array.from(files));
+  renderPreview();
+  updateUploadBtn();
+}
+
+function getGroups() {
+  const start = parseInt(document.getElementById('startNum').value) || 1;
+  const count = parseInt(document.getElementById('imgCount').value) || 1;
+  const groups = [];
+  if (currentType === 'x') {
+    selectedFiles.forEach((file, i) => {
+      groups.push({ num: start + i, files: [file] });
+    });
+  } else {
+    for (let i = 0; i < selectedFiles.length; i += count) {
+      const chunk = selectedFiles.slice(i, i + count);
+      const folderNum = start + Math.floor(i / count);
+      groups.push({ num: folderNum, files: chunk });
+    }
+  }
+  return groups;
+}
+
+function renderPreview() {
+  const list = document.getElementById('previewList');
+  list.innerHTML = '';
+  const groups = getGroups();
+
+  groups.forEach(group => {
+    if (currentType !== 'x') {
+      const header = document.createElement('div');
+      header.style.cssText = 'font-size:11px;color:var(--accent);font-weight:600;padding:6px 0 2px;margin-top:4px;';
+      header.textContent = `📁 フォルダ: ${String(group.num).padStart(4, '0')}`;
+      list.appendChild(header);
+    }
+    group.files.forEach((file, i) => {
+      const idx = currentType === 'x' ? 1 : i + 1;
+      const newName = getFileName(currentType, group.num, idx);
+      const item = document.createElement('div');
+      item.className = 'preview-item';
+      const thumb = document.createElement('img');
+      thumb.className = 'preview-thumb';
+      thumb.src = URL.createObjectURL(file);
+      const names = document.createElement('div');
+      names.className = 'preview-names';
+      names.innerHTML = `
+        <div class="preview-original">${file.name}</div>
+        <div class="preview-new">→ ${newName}</div>
+      `;
+      const removeBtn = document.createElement('button');
+      removeBtn.textContent = '×';
+      removeBtn.style.cssText = 'background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px;flex-shrink:0;';
+      const globalIdx = selectedFiles.indexOf(file);
+      removeBtn.onclick = () => removeFile(globalIdx);
+      item.appendChild(thumb);
+      item.appendChild(names);
+      item.appendChild(removeBtn);
+      list.appendChild(item);
+    });
+  });
+}
+
+function updateUploadBtn() {
+  const btn = document.getElementById('uploadBtn');
+  btn.disabled = !(accessToken && selectedFiles.length > 0);
+  const summary = document.getElementById('uploadSummary');
+  if (selectedFiles.length > 0) {
+    summary.textContent = `${selectedFiles.length}枚 選択中`;
+  } else {
+    summary.textContent = '';
+  }
+}
+
+// ============================================================
+// アップロード処理
+// ============================================================
+async function startUpload() {
+  if (!accessToken || !selectedFiles.length) return;
+
+  const progressList = document.getElementById('progressList');
+  progressList.innerHTML = '';
+  document.getElementById('uploadBtn').disabled = true;
+
+  log(`▲ アップロード開始 (${selectedFiles.length}枚)`, 'info');
+
+  try {
+    // 親フォルダ（種別フォルダ）を取得または作成
+    const parentFolderName = FOLDER_NAMES[currentType];
+    log(`フォルダ検索中: ${parentFolderName}`, 'info');
+    const parentId = await getOrCreateFolder(parentFolderName, ROOT_FOLDER_ID);
+
+    // ファイルをグループ化（枚数指定で自動分割）
+    const rawGroups = getGroups();
+    let groups = [];
+
+    if (currentType === 'x') {
+      rawGroups.forEach(g => groups.push({ ...g, folderId: parentId }));
+    } else {
+      for (const g of rawGroups) {
+        const numStr = String(g.num).padStart(4, '0');
+        log(`サブフォルダ作成中: ${numStr}`, 'info');
+        const subFolderId = await getOrCreateFolder(numStr, parentId);
+        groups.push({ ...g, folderId: subFolderId });
+      }
+    }
+
+    // 各ファイルをアップロード
+    let fileIndex = 0;
+    for (const group of groups) {
+      for (let i = 0; i < group.files.length; i++) {
+        const file = group.files[i];
+        const idx = i + 1;
+        const newName = getFileName(currentType, group.num, idx);
+
+        // プログレス行を追加
+        const row = addProgressRow(newName);
+
+        try {
+          setRowStatus(row, 'uploading');
+          await uploadFile(file, newName, group.folderId);
+          setRowStatus(row, 'done');
+          log(`✓ ${newName}`, 'ok');
+        } catch (e) {
+          setRowStatus(row, 'error');
+          log(`✗ ${newName}: ${e.message}`, 'err');
+        }
+        fileIndex++;
+      }
+    }
+
+    log(`✓ 完了しました (${fileIndex}枚)`, 'ok');
+    document.getElementById('uploadSummary').textContent = `✓ ${fileIndex}枚 完了`;
+
+  } catch (e) {
+    log(`✗ エラー: ${e.message}`, 'err');
+  }
+
+  document.getElementById('uploadBtn').disabled = false;
+}
+
+async function getOrCreateFolder(name, parentId) {
+  // 既存フォルダを検索
+  const query = `name='${name}' and '${parentId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+  const res = await gdriveRequest('GET', `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name)`);
+  const data = await res.json();
+
+  if (data.files && data.files.length > 0) {
+    log(`フォルダ発見: ${name}`, 'info');
+    return data.files[0].id;
+  }
+
+  // 新規作成
+  log(`フォルダ作成: ${name}`, 'info');
+  const createRes = await gdriveRequest('POST', 'https://www.googleapis.com/drive/v3/files', {
+    name: name,
+    mimeType: 'application/vnd.google-apps.folder',
+    parents: [parentId]
+  });
+  const created = await createRes.json();
+  return created.id;
+}
+
+async function uploadFile(file, newName, folderId) {
+  const metadata = { name: newName, parents: [folderId] };
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+  form.append('file', file);
+
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: form
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error?.message || 'Upload failed');
+  }
+  return res.json();
+}
+
+async function gdriveRequest(method, url, body) {
+  const opts = {
+    method,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(url, opts);
+}
+
+// ============================================================
+// UI helpers
+// ============================================================
+function addProgressRow(name) {
+  const list = document.getElementById('progressList');
+  const row = document.createElement('div');
+  row.className = 'progress-item';
+  row.innerHTML = `
+    <div class="progress-status pending" id="ps_${name}">·</div>
+    <span style="font-size:12px;font-family:monospace;">${name}</span>
+  `;
+  list.appendChild(row);
+  return row;
+}
+
+function setRowStatus(row, status) {
+  const el = row.querySelector('.progress-status');
+  el.className = `progress-status ${status}`;
+  const icons = { uploading: '↑', done: '✓', error: '✗' };
+  el.textContent = icons[status] || '·';
+}
+
+function log(msg, type = '') {
+  const box = document.getElementById('logBox');
+  const cls = type === 'ok' ? 'log-ok' : type === 'err' ? 'log-err' : type === 'info' ? 'log-info' : '';
+  box.innerHTML += `<span class="${cls}">${msg}</span><br>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearAll() {
+  selectedFiles = [];
+  document.getElementById('fileInput').value = '';
+  document.getElementById('previewList').innerHTML = '';
+  document.getElementById('progressList').innerHTML = '';
+  document.getElementById('uploadSummary').textContent = '';
+  updateUploadBtn();
+  log('リセットしました', 'info');
+}
+
+function removeFile(idx) {
+  selectedFiles.splice(idx, 1);
+  renderPreview();
+  updateUploadBtn();
+}
+
+// ============================================================
+// ドラッグ&ドロップ
+// ============================================================
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+});
+
+// ============================================================
+// 初期化
+// ============================================================
+checkTokenFromHash();
+updatePreview();
+</script>
+</body>
+</html>
