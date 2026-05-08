@@ -552,9 +552,10 @@ function handleAuth() {
     return;
   }
 
+  const currentUrl = window.location.href.split('?')[0].split('#')[0];
   const params = new URLSearchParams({
     client_id: CLIENT_ID,
-    redirect_uri: window.location.href.split('?')[0],
+    redirect_uri: currentUrl,
     response_type: 'token',
     scope: SCOPES,
   });
